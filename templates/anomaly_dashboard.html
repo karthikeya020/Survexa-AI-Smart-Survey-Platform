@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anomaly Dashboard | Survexa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="shell-nav">
+            <div class="container">
+                <div class="shell-nav-inner">
+                    <a href="/admin_dashboard" class="shell-link"><i class='bx bx-arrow-back'></i>Dashboard</a>
+                    <div class="nav-meta">
+                        <span class="nav-chip"><i class='bx bx-shield-x'></i> Risk Review</span>
+                    </div>
+                    <div class="nav-actions">
+                        <span class="tone-chip danger">Anomaly Detection</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main">
+            <div class="container">
+                <section class="page-hero">
+                    <div class="hero-grid">
+                        <div>
+                            <span class="eyebrow"><span class="dot"></span> Trust and anomaly layer</span>
+                            <h1 class="hero-title">A clearer view of <span class="accent-text">flagged behavior</span>.</h1>
+                            <p class="hero-copy">This screen now looks much more like a serious risk review panel, with stronger status treatment and better separation between response anomalies and low-trust participants.</p>
+                        </div>
+                        <div class="hero-sidecard">
+                            <div class="hero-sidecard-label">Signal snapshot</div>
+                            <div class="mini-stat-grid">
+                                <div class="mini-stat">
+                                    <div class="value">{{ flagged|length }}</div>
+                                    <div class="label">Flagged</div>
+                                </div>
+                                <div class="mini-stat">
+                                    <div class="value">{{ low_trust_users|length }}</div>
+                                    <div class="label">Low Trust</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mt-4">
+                    <div class="metric-grid">
+                        <article class="surface-card metric-card strong">
+                            <span class="metric-icon danger"><i class='bx bx-error'></i></span>
+                            <div class="metric-label">Flagged Attempts</div>
+                            <div class="metric-value">{{ flagged|length }}</div>
+                            <p class="metric-note">One warning row per student per survey attempt.</p>
+                        </article>
+                        <article class="surface-card metric-card strong">
+                            <span class="metric-icon warm"><i class='bx bx-user-x'></i></span>
+                            <div class="metric-label">Low Trust Users</div>
+                            <div class="metric-value">{{ low_trust_users|length }}</div>
+                            <p class="metric-note">Accounts with trust scores below the warning threshold.</p>
+                        </article>
+                        <article class="surface-card metric-card strong">
+                            <span class="metric-icon ink"><i class='bx bx-bug'></i></span>
+                            <div class="metric-label">Spam Detected</div>
+                            <div class="metric-value">{{ flagged|selectattr('ai_flag', 'equalto', 'spam')|list|length }}</div>
+                            <p class="metric-note">Responses explicitly classified as spam by the system.</p>
+                        </article>
+                        <article class="surface-card metric-card dark">
+                            <div class="metric-label">Review Mode</div>
+                            <div class="metric-value">Focused</div>
+                            <p class="metric-note">A calmer, more readable security dashboard for live presentation.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="mt-5">
+                    <div class="surface-card strong table-shell">
+                        <div class="toolbar section-panel pb-0">
+                            <div class="toolbar-title">
+                                <h3>Flagged Attempts</h3>
+                                <p class="toolbar-copy">Grouped as one warning per student per survey.</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Survey</th>
+                                        <th>Suspicion</th>
+                                        <th>Flag</th>
+                                        <th>Flagged Answers</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if flagged %}
+                                        {% for r in flagged %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-bold">{{ r.full_name or r.username }}</div>
+                                                    <div class="text-muted small">@{{ r.username }}</div>
+                                                </td>
+                                                <td class="text-muted">{{ r.survey_title }}</td>
+                                                <td>
+                                                    <div class="theme-track" style="min-width: 110px;">
+                                                        <div class="theme-fill" style="width: {{ r.suspicion_percent }}%; background: {% if r.suspicion_score > 0.6 %}linear-gradient(90deg, #bf5c47, #a53c32){% elif r.suspicion_score > 0.3 %}linear-gradient(90deg, #c08c2a, #b26d12){% else %}linear-gradient(90deg, #127a6b, #0f5e78){% endif %};"></div>
+                                                    </div>
+                                                    <div class="text-muted fw-bold mt-2">{{ r.suspicion_percent }}%</div>
+                                                </td>
+                                                <td><span class="tone-chip {{ 'danger' if r.ai_flag == 'spam' else 'warm' if r.ai_flag == 'suspicious' else '' }}">{{ r.ai_flag }}</span></td>
+                                                <td class="fw-bold">{{ r.flagged_answer_count }} answers</td>
+                                                <td>
+                                                    <a href="/admin/view_responses/{{ r.user_id }}/{{ r.survey_id }}" class="btn btn-sm btn-outline-primary" style="border-radius: 6px;">View Responses</a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="6">
+                                                <div class="empty-shell">
+                                                    <span class="soft-icon accent"><i class='bx bx-check-double'></i></span>
+                                                    <h4 class="mt-3 mb-2">No anomalies detected</h4>
+                                                    <p class="card-copy mb-0">All recent responses look clean right now.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                {% if low_trust_users %}
+                    <section class="mt-5">
+                        <div class="toolbar">
+                            <div class="toolbar-title">
+                                <h2>Low Trust Users</h2>
+                                <p class="toolbar-copy">Accounts that may deserve closer review.</p>
+                            </div>
+                        </div>
+                        <div class="row g-4">
+                            {% for u in low_trust_users %}
+                                <div class="col-md-6 col-xl-4">
+                                    <article class="surface-card survey-card">
+                                        <div class="card-topline">
+                                            <span class="soft-icon danger"><i class='bx bx-user-minus'></i></span>
+                                            <span class="tone-chip {{ 'danger' if u.trust_score < 40 else 'warm' }}">Trust {{ u.trust_score }}%</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="card-title">{{ u.username }}</h3>
+                                            <p class="card-copy mt-2">This user’s trust score has dropped below the review threshold.</p>
+                                        </div>
+                                        <div class="theme-track">
+                                            <div class="theme-fill" style="width: {{ u.trust_score|int }}%; background: {% if u.trust_score < 40 %}linear-gradient(90deg, #bf5c47, #a53c32){% else %}linear-gradient(90deg, #c08c2a, #b26d12){% endif %};"></div>
+                                        </div>
+                                    </article>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

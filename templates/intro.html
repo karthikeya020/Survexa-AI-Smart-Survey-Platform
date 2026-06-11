@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survexa | Survey Intelligence Platform</title>
+    <meta name="description" content="Survexa is a premium survey intelligence platform for institutions that want beautiful survey operations, clear response control, and real-time analytics.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="shell-nav">
+            <div class="container">
+                <div class="shell-nav-inner">
+                    <a href="/" class="brand-lockup">
+                        <img src="{{ url_for('static', filename='images/survexa_logo.svg') }}" alt="Survexa">
+                        <span class="brand-copy">
+                            <span class="brand-title">Survexa</span>
+                            <span class="brand-kicker">Survey Intelligence</span>
+                        </span>
+                    </a>
+                    <div class="nav-meta">
+                        <span class="nav-chip"><span class="pulse-dot"></span> Live platform</span>
+                        <span class="nav-chip"><i class='bx bx-brain'></i> AI insights</span>
+                    </div>
+                    <div class="nav-actions">
+                        <a href="/login" class="shell-link">Sign In</a>
+                        <a href="/signup" class="premium-btn">Launch Workspace <i class='bx bx-right-arrow-alt'></i></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main">
+            <div class="container">
+                <section class="page-hero">
+                    <div class="hero-grid">
+                        <div>
+                            <span class="eyebrow"><span class="dot"></span> Survey Platform</span>
+                            <h1 class="hero-title">Create surveys, control response flow, and review results in one <span class="accent-text">clean workspace</span>.</h1>
+                            <p class="hero-copy">Built for academic and institutional teams that need a structured survey system without the usual clutter.</p>
+                            <div class="hero-actions">
+                                <a href="/signup" class="premium-btn">Create Your Workspace <i class='bx bx-rocket'></i></a>
+                                <a href="/login" class="ghost-btn">Open Existing Account <i class='bx bx-log-in-circle'></i></a>
+                            </div>
+                        </div>
+                        <div class="hero-sidecard">
+                            <div class="hero-sidecard-label">Overview</div>
+                            <div class="mini-stat-grid">
+                                <div class="mini-stat">
+                                    <div class="value">AI</div>
+                                    <div class="label">Drafting</div>
+                                </div>
+                                <div class="mini-stat">
+                                    <div class="value">Live</div>
+                                    <div class="label">Tracking</div>
+                                </div>
+                                <div class="mini-stat">
+                                    <div class="value">Priority</div>
+                                    <div class="label">Enforcement</div>
+                                </div>
+                                <div class="mini-stat">
+                                    <div class="value">CSV</div>
+                                    <div class="label">Export</div>
+                                </div>
+                            </div>
+                            <p class="hero-sidecard-copy">Priority logic, live dashboards, and export-ready results.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mt-4">
+                    <div class="metric-grid">
+                        <article class="surface-card metric-card strong">
+                            <span class="metric-icon accent"><i class='bx bx-check-shield'></i></span>
+                            <div class="metric-label">Response Control</div>
+                            <div class="metric-value">Priority Logic</div>
+                            <p class="metric-note">Required surveys can gate the rest of the queue.</p>
+                        </article>
+                        <article class="surface-card metric-card strong">
+                            <span class="metric-icon warm"><i class='bx bx-bulb'></i></span>
+                            <div class="metric-label">Question Design</div>
+                            <div class="metric-value">AI or Manual</div>
+                            <p class="metric-note">Start from a draft or build question by question.</p>
+                        </article>
+                        <article class="surface-card metric-card strong">
+                            <span class="metric-icon ink"><i class='bx bx-line-chart'></i></span>
+                            <div class="metric-label">Analytics</div>
+                            <div class="metric-value">Clear Readout</div>
+                            <p class="metric-note">Charts, themes, sentiment, and export in one place.</p>
+                        </article>
+                        <article class="surface-card metric-card dark">
+                            <div class="metric-label">Overall Feel</div>
+                            <div class="metric-value">More Product</div>
+                            <p class="metric-note">A tighter interface with less template energy.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="mt-5">
+                    <div class="toolbar">
+                        <div class="toolbar-title">
+                            <h2>Core Workflows</h2>
+                            <p class="toolbar-copy">The main product surfaces, kept simple.</p>
+                        </div>
+                    </div>
+                    <div class="data-grid">
+                        <article class="surface-card section-panel">
+                            <span class="soft-icon accent"><i class='bx bx-layer'></i></span>
+                            <h3 class="mt-4 mb-2">Admin Command Center</h3>
+                            <p class="card-copy">Track surveys, users, questions, and response volume from one dashboard.</p>
+                        </article>
+                        <article class="surface-card section-panel">
+                            <span class="soft-icon warm"><i class='bx bx-edit-alt'></i></span>
+                            <h3 class="mt-4 mb-2">Flexible Survey Builder</h3>
+                            <p class="card-copy">Support rating, text, MCQ, dropdown, Likert, and conditional logic.</p>
+                        </article>
+                        <article class="surface-card section-panel">
+                            <span class="soft-icon danger"><i class='bx bx-conversation'></i></span>
+                            <h3 class="mt-4 mb-2">Data Conversations</h3>
+                            <p class="card-copy">Review themes, sentiment, and raw answers in the same place.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="mt-5">
+                    <div class="page-hero compact">
+                        <div class="hero-grid align-items-center">
+                            <div>
+                                <span class="eyebrow"><i class='bx bx-medal'></i> Final pass</span>
+                                <h2 class="hero-title compact">A stronger product voice with less filler.</h2>
+                                <p class="hero-copy compact">Same visual direction, less self-explanation.</p>
+                            </div>
+                            <div class="hero-actions compact justify-content-lg-end">
+                                <a href="/signup" class="premium-btn">Start Building <i class='bx bx-right-arrow-alt'></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="footer-strip">
+            <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+                <span>Survexa</span>
+                <span>Survey operations for academic and institutional teams.</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

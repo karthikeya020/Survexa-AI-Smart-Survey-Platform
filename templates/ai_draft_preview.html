@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Draft Preview | Survexa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="shell-nav">
+            <div class="container">
+                <div class="shell-nav-inner">
+                    <a href="/create_survey" class="shell-link"><i class='bx bx-arrow-back'></i>Create Survey</a>
+                    <div class="nav-meta">
+                        <span class="nav-chip"><i class='bx bx-bot'></i> AI Draft Preview</span>
+                    </div>
+                    <div class="nav-actions">
+                        <span class="tone-chip accent">Generated Draft</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main">
+            <div class="container" style="max-width: 920px;">
+                <section class="page-hero">
+                    <div class="hero-grid">
+                        <div>
+                            <span class="eyebrow"><span class="dot"></span> AI-assisted survey authoring</span>
+                            <h1 class="hero-title">Draft preview for <span class="accent-text">{{ topic }}</span></h1>
+                            <p class="hero-copy">Review the generated questions before saving them into the platform. This screen now looks much more intentional and much easier to present live.</p>
+                        </div>
+                        <div class="hero-sidecard">
+                            <div class="hero-sidecard-label">Draft summary</div>
+                            <div class="mini-stat-grid">
+                                <div class="mini-stat">
+                                    <div class="value">{{ questions|length }}</div>
+                                    <div class="label">Questions</div>
+                                </div>
+                                <div class="mini-stat">
+                                    <div class="value">AI</div>
+                                    <div class="label">Generated</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mt-4 stack-gap">
+                    {% for q in questions %}
+                        <article class="surface-card survey-card">
+                            <div class="card-topline">
+                                <span class="soft-icon accent"><i class='bx bx-bulb'></i></span>
+                                <span class="tone-chip {{ 'danger' if q.is_mandatory else 'accent' }}">{{ q.question_type }}</span>
+                            </div>
+                            <div>
+                                <h3 class="card-title">{{ loop.index }}. {{ q.question_text }} {% if q.is_mandatory %}<span class="required-mark">*</span>{% endif %}</h3>
+                            </div>
+                            {% if q.options and q.options|length > 0 %}
+                                <div class="card-meta-row">
+                                    {% for opt in q.options %}
+                                        <span class="status-chip">{{ opt }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+
+                    <div class="d-flex flex-column flex-md-row gap-3">
+                        <form action="/save_ai_draft/{{ draft_id }}" method="POST" class="flex-grow-1">
+                            <input type="hidden" name="title" value="{{ topic }}">
+                            <input type="hidden" name="description" value="AI-generated survey about {{ topic }}">
+                            <button type="submit" class="premium-btn submit-btn">Save as Survey <i class='bx bx-check-double'></i></button>
+                        </form>
+                        <a href="/create_survey" class="ghost-btn">Generate Another Draft <i class='bx bx-refresh'></i></a>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

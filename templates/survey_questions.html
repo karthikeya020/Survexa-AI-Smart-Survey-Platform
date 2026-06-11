@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Survey | Survexa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="shell-nav" style="background: rgba(16, 32, 51, 0.88); border-bottom-color: rgba(255,255,255,0.08);">
+            <div class="container">
+                <div class="shell-nav-inner">
+                    <a href="#" onclick="window.history.back(); return false;" class="shell-link" style="color: rgba(255,255,255,0.76);"><i class='bx bx-x'></i>Exit</a>
+                    <a href="/" class="brand-lockup">
+                        <img src="{{ url_for('static', filename='images/survexa_logo.svg') }}" alt="Survexa">
+                        <span class="brand-copy">
+                            <span class="brand-title" style="color: #fff;">Survexa</span>
+                            <span class="brand-kicker" style="color: rgba(255,255,255,0.5);">Secure Response Flow</span>
+                        </span>
+                    </a>
+                    <div class="nav-actions">
+                        <span class="tone-chip" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.12); color: #fff;"><i class='bx bx-check-shield'></i> Secure</span>
+                    </div>
+                </div>
+                <div class="progress-shell">
+                    <div id="surveyProgress" class="progress-fill"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main">
+            <div class="container" style="max-width: 880px;">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert-premium error mb-4"><i class='bx bx-error-circle me-2'></i>{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <section class="page-hero compact mb-4">
+                    <div class="hero-grid">
+                        <div>
+                            <span class="eyebrow"><span class="dot"></span> Survey</span>
+                            <h1 class="hero-title compact">Focused response flow.</h1>
+                            <p class="hero-copy compact">Answer each question and submit when complete.</p>
+                        </div>
+                        <div class="hero-sidecard compact">
+                            <div class="hero-sidecard-label">Session notes</div>
+                            <div class="info-list mt-3">
+                                <div class="info-item">Required questions are clearly marked.</div>
+                                <div class="info-item">Conditional questions appear only when needed.</div>
+                                <div class="info-item">Progress updates as you answer.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <form action="/submit_response/{{ survey_id }}" method="POST" id="surveyForm" class="stack-gap">
+                    {% for q in questions %}
+                        <article class="surface-card strong question-card question-block {{ 'priority' if q.is_mandatory else '' }}"
+                            data-qid="{{ q.question_id }}"
+                            {% if q.cond %}data-depends="{{ q.cond.depends_on }}" data-showif="{{ q.cond.show_if }}"{% endif %}>
+                            <div class="question-heading">
+                                <span class="question-number">{{ loop.index }}</span>
+                                <div>
+                                    <h3 class="card-title mb-2">{{ q.question_text }} {% if q.is_mandatory %}<span class="required-mark">*</span>{% endif %}</h3>
+                                    <p class="card-copy mb-0">{{ 'Required response' if q.is_mandatory else 'Optional response' }}</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                {% if q.question_type == "rating" %}
+                                    <div class="rating-grid">
+                                        {% for val in range(1, 6) %}
+                                            <label>
+                                                <input class="option-input" type="radio" name="{{ q.question_id }}" value="{{ val }}" {% if q.is_mandatory and loop.first %}required{% endif %}>
+                                                <span class="option-tile">{{ val }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+
+                                {% elif q.question_type == "mcq" %}
+                                    <div class="mcq-stack">
+                                        {% for opt in q.options_list %}
+                                            <label>
+                                                <input class="option-input" type="radio" name="{{ q.question_id }}" value="{{ opt }}" {% if q.is_mandatory and loop.first %}required{% endif %}>
+                                                <span class="mcq-tile">
+                                                    <span class="mcq-dot"></span>
+                                                    <span>{{ opt }}</span>
+                                                </span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+
+                                {% elif q.question_type == "dropdown" %}
+                                    <select name="{{ q.question_id }}" class="field-select" {% if q.is_mandatory %}required{% endif %}>
+                                        <option value="" disabled selected>Select an option...</option>
+                                        {% for opt in q.options_list %}
+                                            <option value="{{ opt }}">{{ opt }}</option>
+                                        {% endfor %}
+                                    </select>
+
+                                {% elif q.question_type == "likert" %}
+                                    <div class="likert-grid">
+                                        {% for opt in q.options_list %}
+                                            <label>
+                                                <input class="option-input" type="radio" name="{{ q.question_id }}" value="{{ opt }}" {% if q.is_mandatory and loop.first %}required{% endif %}>
+                                                <span class="likert-tile">{{ opt }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+
+                                {% else %}
+                                    <textarea class="field-textarea" name="{{ q.question_id }}" placeholder="Share your response..." {% if q.is_mandatory %}required{% endif %}></textarea>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="premium-btn">Submit Response <i class='bx bx-send'></i></button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const setBlockState = (block, visible) => {
+                block.style.display = visible ? '' : 'none';
+                block.querySelectorAll('input, select, textarea').forEach(el => {
+                    if (visible) {
+                        if (el.dataset.wasRequired === 'true') {
+                            el.required = true;
+                        }
+                        el.disabled = false;
+                    } else {
+                        if (el.required) {
+                            el.dataset.wasRequired = 'true';
+                        }
+                        el.required = false;
+                        el.disabled = true;
+                        if (el.type === 'radio' || el.type === 'checkbox') {
+                            el.checked = false;
+                        } else {
+                            el.value = '';
+                        }
+                    }
+                });
+            };
+
+            const blocks = document.querySelectorAll('.question-block[data-depends]');
+            blocks.forEach(block => {
+                setBlockState(block, false);
+                const dependsOn = block.dataset.depends;
+                const showIf = block.dataset.showif;
+
+                document.querySelectorAll(`[name="${dependsOn}"]`).forEach(input => {
+                    input.addEventListener('change', () => {
+                        setBlockState(block, input.value === showIf);
+                    });
+                });
+
+                const textArea = document.querySelector(`textarea[name="${dependsOn}"]`);
+                if (textArea) {
+                    textArea.addEventListener('input', () => {
+                        setBlockState(block, textArea.value.toLowerCase().includes(showIf.toLowerCase()));
+                    });
+                }
+            });
+
+            const form = document.getElementById('surveyForm');
+            const bar = document.getElementById('surveyProgress');
+            if (form && bar) {
+                const total = form.querySelectorAll('.question-block').length;
+                const updateProgress = () => {
+                    const answered = new Set();
+                    form.querySelectorAll('input:checked, select').forEach(el => {
+                        if (el.value) answered.add(el.name);
+                    });
+                    form.querySelectorAll('textarea').forEach(el => {
+                        if (el.value.trim()) answered.add(el.name);
+                    });
+                    bar.style.width = Math.round((answered.size / total) * 100) + '%';
+                };
+
+                form.addEventListener('change', updateProgress);
+                form.addEventListener('input', updateProgress);
+                updateProgress();
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

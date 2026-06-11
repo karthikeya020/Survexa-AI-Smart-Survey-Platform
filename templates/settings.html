@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings | Survexa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="shell-nav">
+            <div class="container">
+                <div class="shell-nav-inner">
+                    <a href="{{ '/admin_dashboard' if session.get('role') == 'admin' else '/student_dashboard' }}" class="shell-link"><i class='bx bx-arrow-back'></i>Back to Workspace</a>
+                    <a href="/" class="brand-lockup">
+                        <img src="{{ url_for('static', filename='images/survexa_logo.svg') }}" alt="Survexa">
+                        <span class="brand-copy">
+                            <span class="brand-title">Survexa</span>
+                            <span class="brand-kicker">Profile Settings</span>
+                        </span>
+                    </a>
+                    <div class="nav-actions">
+                        <span class="tone-chip accent"><i class='bx bx-user-circle'></i>Account</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main">
+            <div class="container" style="max-width: 980px;">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert-premium success mb-4"><i class='bx bx-check-circle me-2'></i>{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <section class="workspace-grid">
+                    <article class="surface-card strong builder-stage">
+                        <span class="eyebrow" style="color: var(--accent); background: var(--accent-soft); border-color: rgba(18, 122, 107, 0.14);"><i class='bx bx-cog'></i> Account profile</span>
+                        <h1 class="mt-4 mb-3">Keep the identity layer as polished as the platform.</h1>
+                        <p class="card-copy mb-4">This screen now feels much more aligned with the rest of Survexa, with calmer spacing, cleaner controls, and a more serious profile presentation.</p>
+
+                        <form action="/settings" method="POST" enctype="multipart/form-data" class="stack-gap">
+                            <div class="surface-card section-panel strong">
+                                <div class="d-flex flex-column flex-md-row align-items-md-center gap-4">
+                                    <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) if user.profile_photo else url_for('static', filename='uploads/default_avatar.png') }}" id="avatarPreview" class="avatar" style="width: 104px; height: 104px;" onerror="this.src='https://ui-avatars.com/api/?name={{ session.get('username', 'U') }}&background=e7f1ee&color=17323a&size=200'" alt="Profile Photo">
+                                    <div>
+                                        <h3 class="mb-2">Profile Photo</h3>
+                                        <p class="card-copy mb-3">Use a clearer identity image for a stronger demo and cleaner workspace presence.</p>
+                                        <label class="ghost-btn" style="cursor: pointer;">
+                                            <i class='bx bx-upload'></i>Upload New Photo
+                                            <input type="file" name="profile_photo" accept="image/*" onchange="previewImage(event)" style="display: none;">
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="field-label">Full Name</label>
+                                    <input type="text" class="field-input" name="full_name" value="{{ user.full_name or '' }}" placeholder="Enter your full name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="field-label">Date of Birth</label>
+                                    <input type="date" class="field-input" name="dob" value="{{ user.dob or '' }}">
+                                </div>
+                            </div>
+
+                            {% if session.get('role') == 'admin' %}
+                                <div>
+                                    <label class="field-label">Position / Title</label>
+                                    <input type="text" class="field-input" name="position" value="{{ user.position or '' }}" placeholder="e.g. Professor, Program Director">
+                                </div>
+                                <div>
+                                    <label class="field-label">Admin Alert Email</label>
+                                    <input type="email" class="field-input" name="email" value="{{ user.email or '' }}" placeholder="Enter email for response alerts">
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="field-label">System ID</label>
+                                    <input type="text" class="field-input" value="{{ user.username }}" disabled style="background: rgba(132, 146, 160, 0.08); color: var(--muted);">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="field-label">Change Password</label>
+                                    <input type="password" class="field-input" name="password" placeholder="Leave blank to keep the current one">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="premium-btn submit-btn">Save Changes <i class='bx bx-save'></i></button>
+                        </form>
+                    </article>
+
+                    <aside class="surface-card builder-side">
+                        <h3>Profile summary</h3>
+                        <p class="mt-3">A cleaner account panel makes the workspace feel more complete and less like a collection of separate pages.</p>
+
+                        <div class="info-list mt-4">
+                            <div class="info-item">Name: {{ user.full_name or session.get('username') }}</div>
+                            <div class="info-item">Role: {{ session.get('role', 'user')|capitalize }}</div>
+                            {% if user.position %}
+                                <div class="info-item">Position: {{ user.position }}</div>
+                            {% endif %}
+                        </div>
+                    </aside>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('avatarPreview').src = reader.result;
+            };
+            if (event.target.files[0]) {
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

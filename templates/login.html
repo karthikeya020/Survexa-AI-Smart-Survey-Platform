@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Survexa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-shell">
+        <section class="auth-stage">
+            <div>
+                <a href="/" class="brand-lockup">
+                    <img src="{{ url_for('static', filename='images/survexa_logo.svg') }}" alt="Survexa">
+                    <span class="brand-copy">
+                        <span class="brand-title">Survexa</span>
+                        <span class="brand-kicker">Survey Intelligence</span>
+                    </span>
+                </a>
+            </div>
+
+            <div>
+                <span class="eyebrow"><span class="dot"></span> Workspace Access</span>
+                <h1 class="hero-title" style="font-size: clamp(2.2rem, 4vw, 4.4rem); margin-top: 22px;">Sign in to <span class="accent-text">Survexa</span>.</h1>
+                <p class="hero-copy">Open the survey workspace.</p>
+            </div>
+
+            <div class="auth-kpis">
+                <div class="auth-kpi">
+                    <div class="value">Live</div>
+                    <div class="label">Dashboards</div>
+                </div>
+                <div class="auth-kpi">
+                    <div class="value">AI</div>
+                    <div class="label">Drafting</div>
+                </div>
+                <div class="auth-kpi">
+                    <div class="value">Smart</div>
+                    <div class="label">Analytics</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="surface-card strong auth-card">
+                <div class="auth-mark"><i class='bx bx-log-in-circle'></i></div>
+                <h2 class="auth-title">Sign In</h2>
+                <p class="auth-copy">Access your Survexa workspace.</p>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert-premium error mb-3"><i class='bx bx-error-circle me-2'></i>{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="/login" method="POST" class="field-stack">
+                    <div class="field-wrap">
+                        <i class='bx bx-user'></i>
+                        <input class="field-input" type="text" name="username" placeholder="Username" required autocomplete="off">
+                    </div>
+                    <div class="field-wrap">
+                        <i class='bx bx-lock-alt'></i>
+                        <input class="field-input" type="password" name="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="premium-btn submit-btn">Open Workspace <i class='bx bx-right-arrow-alt'></i></button>
+                </form>
+
+                <p class="mt-4 mb-0 text-center" style="color: var(--muted);">Need an account? <a href="/signup" class="muted-link">Create one</a></p>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

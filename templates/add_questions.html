@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Builder | Survexa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="shell-nav">
+            <div class="container">
+                <div class="shell-nav-inner">
+                    <a href="/admin_surveys" class="shell-link"><i class='bx bx-arrow-back'></i>Survey Library</a>
+                    <div class="nav-meta">
+                        <span class="nav-chip"><i class='bx bx-wrench'></i> Builder Mode</span>
+                    </div>
+                    <div class="nav-actions">
+                        <span class="tone-chip accent">Step 2 of 2</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main">
+            <div class="container">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert-premium success mb-4"><i class='bx bx-check-circle me-2'></i>{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <section class="workspace-grid">
+                    <article class="surface-card strong builder-stage">
+                        <span class="eyebrow" style="color: var(--accent); background: var(--accent-soft); border-color: rgba(18, 122, 107, 0.14);"><i class='bx bx-message-square-add'></i> Question builder</span>
+                        <h1 class="mt-4 mb-3">Add questions.</h1>
+                        <p class="card-copy mb-4">Choose the prompt, answer type, and any logic rules.</p>
+
+                        <form action="/add_questions/{{ survey_id }}" method="POST" class="stack-gap">
+                            <div>
+                                <label class="field-label" for="question_text">Question Text</label>
+                                <input type="text" class="field-input" id="question_text" name="question_text" placeholder="Type the question you want respondents to answer..." required autocomplete="off">
+                            </div>
+
+                            <div class="inline-switch">
+                                <div class="switch-row">
+                                    <div class="switch-copy">
+                                        <strong>Require a response</strong>
+                                        <span>Respondents must answer before submitting.</span>
+                                    </div>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="mandatorySwitch" name="is_mandatory" style="width: 3.1em; height: 1.65em;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="field-label">Answer Format</label>
+                                <div class="type-grid">
+                                    <label>
+                                        <input type="radio" name="question_type" value="rating" class="choice-input" checked required onchange="toggleOptions(this.value)">
+                                        <span class="choice-card type-card d-block">
+                                            <i class='bx bxs-star-half'></i>
+                                            <span class="choice-title">Rating</span>
+                                            <span class="choice-copy">1 to 5 score</span>
+                                        </span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="question_type" value="text" class="choice-input" onchange="toggleOptions(this.value)">
+                                        <span class="choice-card type-card d-block">
+                                            <i class='bx bx-text'></i>
+                                            <span class="choice-title">Open Text</span>
+                                            <span class="choice-copy">Detailed response</span>
+                                        </span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="question_type" value="mcq" class="choice-input" onchange="toggleOptions(this.value)">
+                                        <span class="choice-card type-card d-block">
+                                            <i class='bx bx-list-check'></i>
+                                            <span class="choice-title">MCQ</span>
+                                            <span class="choice-copy">One choice from a list</span>
+                                        </span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="question_type" value="likert" class="choice-input" onchange="toggleOptions(this.value)">
+                                        <span class="choice-card type-card d-block">
+                                            <i class='bx bx-slider'></i>
+                                            <span class="choice-title">Likert</span>
+                                            <span class="choice-copy">Agreement scale</span>
+                                        </span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="question_type" value="dropdown" class="choice-input" onchange="toggleOptions(this.value)">
+                                        <span class="choice-card type-card d-block">
+                                            <i class='bx bx-chevron-down-circle'></i>
+                                            <span class="choice-title">Dropdown</span>
+                                            <span class="choice-copy">Compact selection</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="option-panel" id="optionsArea" style="display: none;">
+                                <label class="field-label" for="options_text">Options</label>
+                                <textarea class="field-textarea" id="options_text" name="options_text" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+                            </div>
+
+                            <div class="inline-switch">
+                                <div class="switch-row">
+                                    <div class="switch-copy">
+                                        <strong>Add conditional logic</strong>
+                                        <span>Show this only when a previous answer matches.</span>
+                                    </div>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" id="condToggle" style="width: 3.1em; height: 1.65em;" onchange="document.getElementById('condSection').style.display = this.checked ? 'block' : 'none'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="logic-panel" id="condSection" style="display: none;">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="field-label" for="cond_question_id">Depends on Question ID</label>
+                                        <input type="number" class="field-input" id="cond_question_id" name="cond_question_id" placeholder="e.g. 5">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="field-label" for="cond_value">Show if Value Equals</label>
+                                        <input type="text" class="field-input" id="cond_value" name="cond_value" placeholder="e.g. Yes">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="builder-actions">
+                                <button type="submit" name="action" value="save_next" class="ghost-btn submit-btn">Save and Add Another <i class='bx bx-plus-circle'></i></button>
+                                <button type="submit" name="action" value="save_exit" class="premium-btn submit-btn">Save and Finish <i class='bx bx-check-double'></i></button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <aside class="surface-card builder-side">
+                        <h3>Questions added</h3>
+                        <p class="mt-3">Current survey structure.</p>
+
+                        {% if existing_questions %}
+                            <div class="existing-list">
+                                {% for eq in existing_questions %}
+                                    <div class="existing-item">
+                                        <div>
+                                            <div class="index">{{ loop.index }}.</div>
+                                            <div class="mt-1">{{ eq.question_text }}</div>
+                                        </div>
+                                        <span class="tone-chip accent">{{ eq.question_type }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="info-list mt-4">
+                                <div class="info-item">No questions added yet.</div>
+                                <div class="info-item">Start with a rating or text question.</div>
+                            </div>
+                        {% endif %}
+                    </aside>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleOptions(type) {
+            document.getElementById('optionsArea').style.display = (type === 'mcq' || type === 'dropdown') ? 'block' : 'none';
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

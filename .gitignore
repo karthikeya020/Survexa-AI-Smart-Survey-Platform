@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+ENV/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables / credentials
+.env
+
+# IDE / Editor configuration
+.vscode/
+.idea/
+
+# OS metadata
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Library | Survexa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="{{ url_for('static', filename='css/survexa-premium.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="shell-nav">
+            <div class="container">
+                <div class="shell-nav-inner">
+                    <a href="/admin_dashboard" class="shell-link"><i class='bx bx-arrow-back'></i>Dashboard</a>
+                    <div class="nav-meta">
+                        <span class="nav-chip"><i class='bx bx-layer'></i> Survey Library</span>
+                    </div>
+                    <div class="nav-actions">
+                        <a href="/create_survey" class="premium-btn">New Survey <i class='bx bx-plus'></i></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main">
+            <div class="container">
+                <section class="page-hero compact">
+                    <div class="hero-grid">
+                        <div>
+                            <span class="eyebrow"><span class="dot"></span> Survey Library</span>
+                            <h1 class="hero-title compact">All surveys in one place.</h1>
+                            <p class="hero-copy compact">Search, edit, review analytics, or delete.</p>
+                        </div>
+                        <div class="hero-sidecard compact">
+                            <div class="hero-sidecard-label">Quick use</div>
+                            <div class="info-list mt-3">
+                                <div class="info-item">Open the builder directly.</div>
+                                <div class="info-item">Jump into analytics from the card.</div>
+                                <div class="info-item">Priority surveys stand out.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mt-4">
+                    <div class="toolbar">
+                        <div class="toolbar-title">
+                            <h2>All Surveys</h2>
+                            <p class="toolbar-copy">Search by title.</p>
+                        </div>
+                        <div class="toolbar-actions">
+                            <form action="/admin_surveys" method="GET" class="search-shell">
+                                <i class='bx bx-search'></i>
+                                <input type="text" name="q" placeholder="Search surveys..." value="{{ search_query }}" autocomplete="off">
+                            </form>
+                            <a href="/create_survey" class="premium-btn"><i class='bx bx-plus'></i>Create Survey</a>
+                        </div>
+                    </div>
+
+                    {% if surveys %}
+                        <div class="row g-4">
+                            {% for survey in surveys %}
+                                <div class="col-md-6 col-xl-4">
+                                    <article class="surface-card survey-card {{ 'priority' if survey.priority else '' }}">
+                                        <div class="card-topline">
+                                            <span class="soft-icon {{ 'danger' if survey.priority else 'accent' }}"><i class='bx bx-clipboard'></i></span>
+                                            <span class="tone-chip {{ 'danger' if survey.priority else 'accent' }}">
+                                                <i class='bx {{ 'bxs-flag-alt' if survey.priority else 'bx-radio-circle-marked' }}'></i>
+                                                {{ 'Priority' if survey.priority else 'Active' }}
+                                            </span>
+                                        </div>
+
+                                        <div>
+                                            <h3 class="card-title">{{ survey.title }}</h3>
+                                            <p class="card-copy mt-2">{{ survey.description or 'Ready for response collection and analytics review.' }}</p>
+                                        </div>
+
+                                        <div class="card-meta-row">
+                                            <span class="status-chip"><i class='bx bx-edit'></i> Builder</span>
+                                            <span class="status-chip"><i class='bx bx-line-chart'></i> Analytics</span>
+                                        </div>
+
+                                        <div class="card-actions triple">
+                                            <a href="/add_questions/{{ survey.survey_id }}" class="action-btn">Builder</a>
+                                            <a href="/results/{{ survey.survey_id }}" class="action-btn primary">Analytics</a>
+                                            <form action="/delete_survey/{{ survey.survey_id }}" method="POST" class="m-0" onsubmit="return confirm('Please confirm you want to delete this survey. This action cannot be reversed.');">
+                                                <button type="submit" class="action-btn danger w-100" title="Delete Survey"><i class='bx bx-trash'></i></button>
+                                            </form>
+                                        </div>
+                                    </article>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="surface-card strong empty-shell">
+                            <span class="soft-icon ink"><i class='bx bx-folder-open'></i></span>
+                            <h3 class="mt-3 mb-2">No surveys found</h3>
+                            <p class="card-copy mb-4">
+                                {% if search_query %}
+                                    Nothing matched "{{ search_query }}". Try a broader term.
+                                {% else %}
+                                    You have not created any surveys yet.
+                                {% endif %}
+                            </p>
+                            {% if search_query %}
+                                <a href="/admin_surveys" class="ghost-btn">Clear Search</a>
+                            {% else %}
+                                <a href="/create_survey" class="premium-btn">Create First Survey</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
